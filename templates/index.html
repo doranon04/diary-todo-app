@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#7c3aed">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="MyDiary">
+    <meta name="description" content="日記×ToDoリスト管理アプリ">
+    <link rel="manifest" href="/static/manifest.json">
+    <title>MyDiary - 日記×ToDoリスト</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- =============================================
+     認証画面（ログイン・新規登録）
+     ============================================= -->
+<div id="auth-screen">
+    <div class="auth-container">
+        <div class="auth-logo">
+            <div class="logo-icon-wrap">📔</div>
+            <h1>MyDiary</h1>
+            <p>日記 × ToDo × 気分トラッカー</p>
+        </div>
+
+        <!-- ログインフォーム -->
+        <div id="login-form" class="auth-form">
+            <h2>ログイン</h2>
+            <input type="text" id="login-username" placeholder="ユーザー名" class="form-input"
+                   autocomplete="username">
+            <input type="password" id="login-password" placeholder="パスワード" class="form-input"
+                   autocomplete="current-password">
+            <button onclick="login()" class="btn btn-primary btn-block">ログイン</button>
+            <p class="auth-switch">
+                アカウントがない方は <a href="#" onclick="showRegister(); return false;">新規登録</a>
+            </p>
+        </div>
+
+        <!-- 新規登録フォーム -->
+        <div id="register-form" class="auth-form hidden">
+            <h2>新規登録</h2>
+            <input type="text" id="reg-username" placeholder="ユーザー名" class="form-input"
+                   autocomplete="username">
+            <input type="email" id="reg-email" placeholder="メールアドレス" class="form-input"
+                   autocomplete="email">
+            <input type="password" id="reg-password" placeholder="パスワード（6文字以上）" class="form-input"
+                   autocomplete="new-password">
+            <button onclick="register()" class="btn btn-primary btn-block">登録する</button>
+            <p class="auth-switch">
+                すでにアカウントがある方は <a href="#" onclick="showLogin(); return false;">ログイン</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- =============================================
+     メインアプリ
+     ============================================= -->
+<div id="app" class="hidden">
+
+    <!-- ヘッダー -->
+    <header class="app-header">
+        <h1 class="header-title">📔 MyDiary</h1>
+        <div class="header-actions">
+            <span id="header-username" class="header-username"></span>
+            <button onclick="logout()" class="btn-icon" title="ログアウト">🚪</button>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="app-main">
+
+        <!-- ホーム -->
+        <section id="section-home" class="section active">
+            <div class="section-content">
+                <div class="greeting-card card">
+                    <h2 id="greeting-text">こんにちは！✨</h2>
+                    <p id="today-date" class="text-muted"></p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card card">
+                        <span class="stat-icon">📝</span>
+                        <span id="stat-diary-count" class="stat-number">0</span>
+                        <span class="stat-label">日記の数</span>
+                    </div>
+                    <div class="stat-card card">
+                        <span class="stat-icon">✅</span>
+                        <span id="stat-todo-done" class="stat-number">0</span>
+                        <span class="stat-label">完了タスク</span>
+                    </div>
+                    <div class="stat-card card">
+                        <span class="stat-icon">📋</span>
+                        <span id="stat-todo-pending" class="stat-number">0</span>
+                        <span class="stat-label">未完了</span>
+                    </div>
+                    <div class="stat-card card">
+                        <span class="stat-icon">💜</span>
+                        <span id="stat-mood-avg" class="stat-number">-</span>
+                        <span class="stat-label">平均気分</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>📋 今日・直近のタスク</h3>
+                    <div id="home-todos">
+                        <p class="text-muted">読み込み中...</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>📝 最近の日記</h3>
+                    <div id="home-diaries">
+                        <p class="text-muted">読み込み中...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 日記 -->
+        <section id="section-diary" class="section">
+            <div class="section-content">
+                <div class="section-header">
+                    <h2>📝 日記</h2>
+                    <button onclick="openDiaryModal()" class="btn btn-primary">+ 書く</button>
+                </div>
+                <div id="diary-list">
+                    <p class="text-muted">読み込み中...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ToDo -->
+        <section id="section-todo" class="section">
+            <div class="section-content">
+                <div class="section-header">
+                    <h2>✅ ToDoリスト</h2>
+                    <button onclick="openTodoModal()" class="btn btn-primary">+ 追加</button>
+                </div>
+                <div class="todo-filters">
+                    <button class="filter-btn active" onclick="filterTodos('all', this)">全て</button>
+                    <button class="filter-btn" onclick="filterTodos('pending', this)">未完了</button>
+                    <button class="filter-btn" onclick="filterTodos('done', this)">完了済み</button>
+                </div>
+                <div id="todo-list"></div>
+            </div>
+        </section>
+
+        <!-- カレンダー -->
+        <section id="section-calendar" class="section">
+            <div class="section-content">
+                <div class="section-header">
+                    <h2>📅 カレンダー</h2>
+                </div>
+                <div class="calendar-nav">
+                    <button onclick="changeMonth(-1)" class="btn-icon cal-nav-btn">◀</button>
+                    <span id="calendar-title" class="calendar-title"></span>
+                    <button onclick="changeMonth(1)" class="btn-icon cal-nav-btn">▶</button>
+                </div>
+                <div id="calendar-grid" class="calendar-grid"></div>
+                <div id="calendar-day-detail" class="card calendar-detail hidden">
+                    <h3 id="detail-date"></h3>
+                    <div id="detail-content"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 気分トラッカー -->
+        <section id="section-mood" class="section">
+            <div class="section-content">
+                <div class="section-header">
+                    <h2>😊 気分トラッカー</h2>
+                </div>
+
+                <div class="card">
+                    <h3>今日の気分を記録</h3>
+                    <div class="mood-stamps">
+                        <button class="mood-btn" onclick="selectMood(1)" data-mood="1" title="とても悪い">😢</button>
+                        <button class="mood-btn" onclick="selectMood(2)" data-mood="2" title="悪い">😕</button>
+                        <button class="mood-btn" onclick="selectMood(3)" data-mood="3" title="普通">😐</button>
+                        <button class="mood-btn" onclick="selectMood(4)" data-mood="4" title="良い">😊</button>
+                        <button class="mood-btn" onclick="selectMood(5)" data-mood="5" title="とても良い">😄</button>
+                    </div>
+                    <p id="mood-label-text" class="text-muted text-center" style="margin-bottom:12px">気分を選んでください</p>
+                    <textarea id="mood-note" placeholder="メモ（任意）" class="form-input" rows="2"></textarea>
+                    <button onclick="saveMood()" class="btn btn-primary btn-block">記録する</button>
+                </div>
+
+                <div class="card">
+                    <h3>気分の変化（直近30日）</h3>
+                    <div class="chart-container">
+                        <canvas id="mood-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>統計</h3>
+                    <div id="mood-stats">
+                        <p class="text-muted">データがありません</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ボトムナビゲーション -->
+    <nav class="bottom-nav">
+        <button class="nav-btn active" onclick="navigateTo('home')" data-section="home">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-label">ホーム</span>
+        </button>
+        <button class="nav-btn" onclick="navigateTo('diary')" data-section="diary">
+            <span class="nav-icon">📝</span>
+            <span class="nav-label">日記</span>
+        </button>
+        <button class="nav-btn" onclick="navigateTo('todo')" data-section="todo">
+            <span class="nav-icon">✅</span>
+            <span class="nav-label">ToDo</span>
+        </button>
+        <button class="nav-btn" onclick="navigateTo('calendar')" data-section="calendar">
+            <span class="nav-icon">📅</span>
+            <span class="nav-label">カレンダー</span>
+        </button>
+        <button class="nav-btn" onclick="navigateTo('mood')" data-section="mood">
+            <span class="nav-icon">😊</span>
+            <span class="nav-label">気分</span>
+        </button>
+    </nav>
+</div>
+
+<!-- =============================================
+     モーダル：日記
+     ============================================= -->
+<div id="diary-modal" class="modal-overlay hidden">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="diary-modal-title">日記を書く</h3>
+            <button onclick="closeDiaryModal()" class="btn-icon">✕</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="diary-id">
+            <label class="form-label">日付</label>
+            <input type="date" id="diary-date" class="form-input">
+            <label class="form-label">タイトル</label>
+            <input type="text" id="diary-title" placeholder="今日のタイトル" class="form-input">
+            <label class="form-label">気分</label>
+            <div class="mood-stamps compact">
+                <button class="mood-btn sm" onclick="selectDiaryMood(1)" data-diary-mood="1">😢</button>
+                <button class="mood-btn sm" onclick="selectDiaryMood(2)" data-diary-mood="2">😕</button>
+                <button class="mood-btn sm selected" onclick="selectDiaryMood(3)" data-diary-mood="3">😐</button>
+                <button class="mood-btn sm" onclick="selectDiaryMood(4)" data-diary-mood="4">😊</button>
+                <button class="mood-btn sm" onclick="selectDiaryMood(5)" data-diary-mood="5">😄</button>
+            </div>
+            <input type="hidden" id="diary-mood" value="3">
+            <label class="form-label">本文</label>
+            <textarea id="diary-content" placeholder="今日はどんな一日でしたか？" class="form-input" rows="8"></textarea>
+        </div>
+        <div class="modal-footer">
+            <button onclick="closeDiaryModal()" class="btn btn-secondary">キャンセル</button>
+            <button onclick="saveDiary()" class="btn btn-primary">保存する</button>
+        </div>
+    </div>
+</div>
+
+<!-- =============================================
+     モーダル：ToDo
+     ============================================= -->
+<div id="todo-modal" class="modal-overlay hidden">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="todo-modal-title">タスクを追加</h3>
+            <button onclick="closeTodoModal()" class="btn-icon">✕</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="todo-id">
+            <label class="form-label">タスク名 <span class="required">*</span></label>
+            <input type="text" id="todo-title" placeholder="やること" class="form-input">
+            <label class="form-label">詳細（任意）</label>
+            <textarea id="todo-description" placeholder="詳細メモ" class="form-input" rows="3"></textarea>
+            <label class="form-label">期限日（任意）</label>
+            <input type="date" id="todo-due-date" class="form-input">
+            <label class="form-label">優先度</label>
+            <select id="todo-priority" class="form-input">
+                <option value="1">🟢 低</option>
+                <option value="2" selected>🟡 中</option>
+                <option value="3">🔴 高</option>
+            </select>
+        </div>
+        <div class="modal-footer">
+            <button onclick="closeTodoModal()" class="btn btn-secondary">キャンセル</button>
+            <button onclick="saveTodo()" class="btn btn-primary">保存する</button>
+        </div>
+    </div>
+</div>
+
+<!-- トースト通知 -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>

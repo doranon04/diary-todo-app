@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <rect width="192" height="192" rx="40" fill="#7c3aed"/>
+  <!-- 本の背表紙 -->
+  <rect x="44" y="38" width="14" height="116" rx="4" fill="#5b21b6"/>
+  <!-- 本のページ部分 -->
+  <rect x="54" y="38" width="94" height="116" rx="8" fill="white"/>
+  <!-- ライン（テキスト行を表現） -->
+  <rect x="70" y="66" width="62" height="8" rx="4" fill="#ede9fe"/>
+  <rect x="70" y="84" width="62" height="8" rx="4" fill="#ede9fe"/>
+  <rect x="70" y="102" width="44" height="8" rx="4" fill="#ede9fe"/>
+  <rect x="70" y="120" width="52" height="8" rx="4" fill="#ede9fe"/>
+  <!-- ハート（気分アイコン） -->
+  <circle cx="148" cy="148" r="28" fill="#f472b6"/>
+  <path d="M148 161 C148 161 133 151 133 143 C133 138 137 135 141 135 C143.5 135 146 136.5 148 139 C150 136.5 152.5 135 155 135 C159 135 163 138 163 143 C163 151 148 161 148 161Z" fill="white"/>
+</svg>
